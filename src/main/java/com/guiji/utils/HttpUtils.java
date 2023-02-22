@@ -81,7 +81,7 @@ public class HttpUtils {
     }
 
     public static void main(String[] args) {
-        String filePath = "src/main/resources/mobile100.xlsx";
+        String filePath = "src/main/resources/TestAccounts.xlsx";
         List<Account> accounts = ExcelUtils.readAllData(filePath, 1, Account.class);
 
         String url = "https://apiuat.aia.com.my/digital/security/v2/jwt/accesstoken";
@@ -98,13 +98,16 @@ public class HttpUtils {
             params.put("userID", account.getUserID());
 //            params.put("username", account.getUserID());
             HttpResult res = sendRequest("post", url, headers, params);
-//            if (!(res.getMsg().contains("\"validateLogin\":true"))){
-            if (!(res.getMsg().contains("success"))){
-                failList.add(account);
+            try {
+                if (!(res.getMsg().contains("success"))){
+                    failList.add(account);
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
             }
         }
         if (!failList.isEmpty()) {
-            ExcelUtils.writerListToExcel(failList, "test", "src/main/resources/web100Fail.xlsx", Account.class);
+            ExcelUtils.writerListToExcel(failList, "test", "src/main/resources/web750Fail.xlsx", Account.class);
         }
     }
 
