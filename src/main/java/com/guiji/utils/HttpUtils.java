@@ -2,10 +2,7 @@ package com.guiji.utils;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
-import com.guiji.entity.CaseInfo;
-import com.guiji.entity.HttpResult;
-import com.guiji.entity.TestCase;
-import com.guiji.entity.TestResult;
+import com.guiji.entity.*;
 import com.guiji.exception.GlobalException;
 import io.restassured.RestAssured;
 import io.restassured.config.LogConfig;
@@ -33,6 +30,8 @@ import org.apache.logging.log4j.core.util.JsonUtils;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -79,6 +78,34 @@ public class HttpUtils {
 
     public static HttpResult sendRequest(TestResult testResult){
         return sendRequest(testResult.getType(), testResult.getUrl(), JSON.parseObject(testResult.getHeaders()), JSON.parseObject(testResult.getParams()) );
+    }
+
+    public static void main(String[] args) {
+        String filePath = "src/main/resources/mobile100.xlsx";
+        List<Account> accounts = ExcelUtils.readAllData(filePath, 1, Account.class);
+
+        String url = "https://apiuat.aia.com.my/digital/security/v2/jwt/accesstoken";
+//        String webUrl = "https://www.banca.aia-uat.com.my/Authenticate/";
+        Map<String,Object> headers = new HashMap<>();
+        headers.put("Content-Type", "application/json");
+        headers.put("x-gateway-apikey", "912d967a-2ecc-42ae-a538-bc3273a37bdb");
+        headers.put("x-aia-channel-id", "SOAR");
+        Map<String, Object> params = new HashMap<>();
+        params.put("applicationID", "22a0b2c2-3199-4492-a3f3-a5ae85ef9416");
+        params.put("password", "Aia@202109");
+        List<Account > failList=new ArrayList<>();
+        for (Account account : accounts) {
+            params.put("userID", account.getUserID());
+//            params.put("username", account.getUserID());
+            HttpResult res = sendRequest("post", url, headers, params);
+//            if (!(res.getMsg().contains("\"validateLogin\":true"))){
+            if (!(res.getMsg().contains("success"))){
+                failList.add(account);
+            }
+        }
+        if (!failList.isEmpty()) {
+            ExcelUtils.writerListToExcel(failList, "test", "src/main/resources/web100Fail.xlsx", Account.class);
+        }
     }
 
     public static HttpResult sendRequest(String method, String url, Map<String, Object> headers, Map<String, Object> params) {

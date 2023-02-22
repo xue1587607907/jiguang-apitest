@@ -143,7 +143,7 @@ public class ExcelUtils {
         FileOutputStream fos = null;
         try {
             ExportParams exportParams = new ExportParams();
-            exportParams.setType(ExcelType.HSSF);
+            exportParams.setType(ExcelType.XSSF);
             exportParams.setSheetName(sheetName);
             workbook = ExcelExportUtil.exportExcel(exportParams, clazz, list);
             fos = new FileOutputStream(outputFilePath);

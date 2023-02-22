@@ -67,7 +67,6 @@ public class ClientTest {
         writeSheetToExcel(excelWriter, "测试结果", testResults, TestResult.class);
         writeSheetToExcel(excelWriter, "统计", statisticsMap.values(), TestStatistics.class);
 
-//        retry(testResults, excelWriter);
         excelWriter.finish();
 
         long e = System.currentTimeMillis();
